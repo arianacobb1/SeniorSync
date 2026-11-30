@@ -1,19 +1,20 @@
-"""Add sample assignments to SeniorSync for a live demo.
+"""Add sample assignments to one SeniorSync account for a live demo.
 
-Run it yourself; it never runs automatically:
+Sign up in the app first, then run this yourself (it never runs automatically):
 
-    SENIORSYNC_DB=instance/demo.sqlite3 python seed_demo.py   # separate demo database
-    python seed_demo.py                                       # your normal database
+    SENIORSYNC_DB=instance/demo.sqlite3 python seed_demo.py you@example.com   # separate demo database
+    python seed_demo.py you@example.com                                       # your normal database
 
-The script only ADDS assignments. It never deletes or edits existing rows, and
-it skips any sample whose title and course are already in the database, so
-running it twice does not create duplicates.
+The script only ADDS assignments to that one account. It never deletes or edits
+existing rows, and it skips any sample whose title and course are already
+there, so running it twice does not create duplicates.
 
 It goes through the app's own API (the same routes the web page uses), so the
 sample data gets the same validation as anything typed into the form.
 """
 
 from datetime import date, timedelta
+import sys
 
 from app import create_app
 
@@ -30,9 +31,18 @@ DEMO_ASSIGNMENTS = [
 ]
 
 
-def seed(app):
-    """Add any missing demo assignments to app's database. Returns (added, skipped)."""
+def seed(app, email):
+    """Add any missing demo assignments to that account. Returns (added, skipped)."""
+    db = app.extensions["seniorsync_db"]
+    user = db.one("SELECT id FROM users WHERE email = ?", (email.strip().lower(),))
+    if not user:
+        raise SystemExit(f"No account for {email}. Sign up in the app first, then run this again.")
+
     client = app.test_client()
+    with client.session_transaction() as session:
+        session["user_id"] = user["id"]
+        session["email"] = email
+
     existing = {
         (row["title"], row["course"])
         for row in client.get("/api/assignments").get_json()
@@ -57,7 +67,10 @@ def seed(app):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("Usage: python seed_demo.py you@example.com")
     demo_app = create_app()
-    added, skipped = seed(demo_app)
-    print(f"Database: {demo_app.config['DATABASE']}")
+    added, skipped = seed(demo_app, sys.argv[1])
+    where = "Supabase" if demo_app.config["DATABASE_URL"] else demo_app.config["DATABASE"]
+    print(f"Database: {where}")
     print(f"Added {added} demo assignment(s); skipped {skipped} already present.")

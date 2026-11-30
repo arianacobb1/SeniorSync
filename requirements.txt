@@ -1,1 +1,4 @@
 Flask>=3.0,<4
+# Production only: the web server Render runs, and the driver for Supabase's PostgreSQL.
+gunicorn>=23,<24
+psycopg[binary]>=3.2,<4

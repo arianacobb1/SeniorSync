@@ -8,34 +8,75 @@
 </head>
 <body>
   <div class="shell">
-    <header><div class="brand">✦ SeniorSync</div><span class="chip">Student project prototype</span></header>
-    <section class="hero">
-      <div><div class="eyebrow">YOUR SEMESTER, ORGANIZED</div><h1>One place for every deadline.</h1>
-      <p>Add assignments, see what needs attention first, and celebrate what you finish.</p></div>
-    </section>
-    <section class="stats" aria-label="Assignment summary">
-      <article><strong id="total">0</strong><span>Total assignments</span></article>
-      <article><strong id="soon">0</strong><span>Due in 3 days</span></article>
-      <article><strong id="overdue">0</strong><span>Overdue</span></article>
-      <article><strong id="done">0</strong><span>Completed</span></article>
-    </section>
-    <main class="content">
-      <section class="panel">
-        <div class="heading"><h2>Upcoming work</h2><span id="assignment-count"></span></div>
-        <div id="assignments" class="assignments" aria-live="polite"><p>Loading...</p></div>
-      </section>
-      <aside class="panel form-panel">
-        <h2>Add an assignment</h2><p class="hint">No Canvas connection needed.</p>
-        <form id="new-assignment">
-          <label for="title">Assignment name</label><input id="title" name="title" maxlength="120" placeholder="Spanish video project" required>
-          <label for="course">Course</label><input id="course" name="course" maxlength="80" placeholder="SPAN 201" required>
-          <label for="due_date">Due date</label><input id="due_date" type="date" name="due_date" required>
-          <button type="submit">Add assignment <span aria-hidden="true">→</span></button>
-          <p id="form-message" role="status"></p>
+    <header>
+      <div class="brand">✦ SeniorSync</div>
+      <div class="account" id="account" hidden>
+        <span id="account-email"></span>
+        <button type="button" class="ghost" id="logout">Log out</button>
+      </div>
+    </header>
+
+    <!-- Shown when nobody is logged in -->
+    <section id="auth-view" class="auth" hidden>
+      <div class="hero auth-hero">
+        <div><div class="eyebrow">YOUR SEMESTER, ORGANIZED</div><h1>One place for every deadline.</h1>
+        <p>Create a free account to track your assignments, see what needs attention first, and celebrate what you finish.</p></div>
+      </div>
+      <div class="panel auth-panel">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" id="tab-login" class="tab active" aria-selected="true">Log in</button>
+          <button type="button" role="tab" id="tab-signup" class="tab" aria-selected="false">Sign up</button>
+        </div>
+        <form id="auth-form">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+          <p class="hint" id="password-hint" hidden>At least 8 characters.</p>
+          <button type="submit" id="auth-submit">Log in <span aria-hidden="true">→</span></button>
+          <p id="auth-message" class="form-message" role="status"></p>
         </form>
-      </aside>
-    </main>
-    <footer>SeniorSync · A five-week Senior Design MVP</footer>
+      </div>
+    </section>
+
+    <!-- Shown when logged in -->
+    <section id="app-view" hidden>
+      <section class="stats" aria-label="Assignment summary">
+        <article><strong id="total">0</strong><span>Total assignments</span></article>
+        <article><strong id="soon">0</strong><span>Due in 3 days</span></article>
+        <article><strong id="overdue">0</strong><span>Overdue</span></article>
+        <article><strong id="done">0</strong><span>Completed</span></article>
+      </section>
+      <main class="content">
+        <section class="panel">
+          <div class="heading"><h2>Upcoming work</h2><span id="assignment-count"></span></div>
+          <div class="filters">
+            <label class="inline" for="course-filter">Course
+              <select id="course-filter"><option value="">All courses</option></select>
+            </label>
+            <label class="inline check" for="show-completed">
+              <input type="checkbox" id="show-completed" checked> Show completed
+            </label>
+          </div>
+          <div id="assignments" class="assignments" aria-live="polite"><p>Loading...</p></div>
+        </section>
+        <aside class="panel form-panel">
+          <h2 id="form-title">Add an assignment</h2>
+          <form id="assignment-form">
+            <label for="title">Assignment name</label><input id="title" name="title" maxlength="120" placeholder="Spanish video project" required>
+            <label for="course">Course</label><input id="course" name="course" maxlength="80" placeholder="SPAN 201" list="course-options" required>
+            <datalist id="course-options"></datalist>
+            <label for="due_date">Due date</label><input id="due_date" type="date" name="due_date" required>
+            <label for="notes">Notes <span class="optional">(optional)</span></label>
+            <textarea id="notes" name="notes" maxlength="1000" rows="3" placeholder="Rubric link, group members, anything to remember"></textarea>
+            <button type="submit" id="form-submit">Add assignment <span aria-hidden="true">→</span></button>
+            <button type="button" class="ghost" id="cancel-edit" hidden>Cancel editing</button>
+            <p id="form-message" class="form-message" role="status"></p>
+          </form>
+        </aside>
+      </main>
+    </section>
+    <footer>SeniorSync · Senior Design project</footer>
   </div>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>

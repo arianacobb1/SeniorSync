@@ -1,0 +1,13 @@
+# Render reads this file when you deploy with "New > Blueprint".
+services:
+  - type: web
+    name: seniorsync
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true   # Render makes a long random key for you
+      - key: DATABASE_URL
+        sync: false           # Render asks you to paste your Supabase connection string
